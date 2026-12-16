@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "fundsetup-wizard"
+SKILL = ROOT / "skills" / "oh-my-jiwon"
 REFS = SKILL / "references"
 SCRIPTS = SKILL / "scripts"
 EXAMPLES = ROOT / "examples"
@@ -37,7 +37,7 @@ EXPECTED_COUNTS = [40, 17, 3, 8, 9, 14, 180, 364, 399, 377, 140]
 # 파일마다 반드시 들어 있어야 하는 규칙 문구.
 REQUIRED_PHRASES = {
     SKILL / "SKILL.md": [
-        "name: fundsetup-wizard",
+        "name: oh-my-jiwon",
         "한 번에 한 질문",
         "`확인`·`추정`·`모름`",
         "[빈칸: 항목이름]",
@@ -114,11 +114,11 @@ class UploadZip(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         import build_zip
         arcs = [arc for _, arc in build_zip.members()]
-        self.assertIn("fundsetup-wizard/SKILL.md", arcs)
+        self.assertIn("oh-my-jiwon/SKILL.md", arcs)
         for name in ["01_인터뷰_질문지.md", "02_사실장부_양식.md", "03_작성_규칙.md", "04_경고문.md"]:
-            self.assertIn("fundsetup-wizard/references/" + name, arcs)
+            self.assertIn("oh-my-jiwon/references/" + name, arcs)
         for name in ["ledger_check.py", "count_chars.py", "number_check.py"]:
-            self.assertIn("fundsetup-wizard/scripts/" + name, arcs)
+            self.assertIn("oh-my-jiwon/scripts/" + name, arcs)
         self.assertFalse([a for a in arcs if "/hwpx/" in a or a.endswith((".pyc", ".hwpx", ".hwp"))], arcs)
         self.assertFalse([a for a in arcs if "examples" in a or "설치영수증" in a], arcs)
 

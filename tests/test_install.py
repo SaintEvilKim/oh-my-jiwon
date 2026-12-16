@@ -44,7 +44,7 @@ class Install(unittest.TestCase):
         self.assertEqual(len(receipt["proof"]), 4)
         self.assertTrue(all(r["ok"] for r in receipt["proof"]), receipt["proof"])
         # 영수증의 해시가 저장소 원본과 같다.
-        src = ROOT / "skills" / "fundsetup-wizard"
+        src = ROOT / "skills" / "oh-my-jiwon"
         for rel, digest in receipt["files"].items():
             self.assertEqual(hashlib.sha256((src / rel).read_bytes()).hexdigest(), digest, rel)
 

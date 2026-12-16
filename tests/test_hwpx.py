@@ -1,6 +1,6 @@
 """HWPX 내보내기 시험(선택). 양식 파일은 저장소에 없으므로 환경변수로 줄 때만 돈다.
 
-실행: FUNDSETUP_TEST_FORM=<예비창업패키지 사업계획서 양식.hwpx> python -m unittest tests.test_hwpx -v
+실행: OHMYJIWON_TEST_FORM=<예비창업패키지 사업계획서 양식.hwpx> python -m unittest tests.test_hwpx -v
 - Node.js(npx)와 인터넷(처음 kordoc 내려받기)이 필요하다. 결과는 저장소 tmp/hwpx_test/ 아래에 둔다.
 - 계획 파일 tests/fixtures/hwpx_plan_가상반찬.json은 그 양식의 안내 글에 맞춘 것이다.
 """
@@ -14,12 +14,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HWPX = ROOT / "skills" / "fundsetup-wizard" / "hwpx"
+HWPX = ROOT / "skills" / "oh-my-jiwon" / "hwpx"
 PLAN = ROOT / "tests" / "fixtures" / "hwpx_plan_가상반찬.json"
-FORM = os.environ.get("FUNDSETUP_TEST_FORM")
+FORM = os.environ.get("OHMYJIWON_TEST_FORM")
 
 
-@unittest.skipUnless(FORM and Path(FORM).is_file() and shutil.which("npx"), "FUNDSETUP_TEST_FORM 또는 npx 없음")
+@unittest.skipUnless(FORM and Path(FORM).is_file() and shutil.which("npx"), "OHMYJIWON_TEST_FORM 또는 npx 없음")
 class ExportHwpx(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

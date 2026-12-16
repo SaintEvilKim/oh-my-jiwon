@@ -17,7 +17,7 @@ plan.json:
   - "after"가 없으면 "old"는 편집용 Markdown에 정확히 한 번 있어야 한다. "after"도 정확히 한 번.
   - "fills"는 blacken.py 형식 그대로다. 채운 값은 한 줄 값만 된다(줄바꿈은 버려짐).
 
-kordoc: 기본은 `npx -y kordoc@4.25.92`. 환경변수 FUNDSETUP_KORDOC에 명령 앞부분을 공백으로 나눠
+kordoc: 기본은 `npx -y kordoc@4.25.92`. 환경변수 OHMYJIWON_KORDOC에 명령 앞부분을 공백으로 나눠
 넣으면 그 명령을 쓴다. KORDOC_NO_HANCOM=1을 늘 붙여 kordoc가 한글 프로그램을 부르지 않게 한다.
 종료코드: 0 C1~C7 통과, 1 판정 실패 또는 계획 오류, 2 kordoc 실행 실패.
 """
@@ -35,7 +35,7 @@ KORDOC_VERSION = '4.25.92'
 
 
 def kordoc_cmd():
-    env_cmd = os.environ.get('FUNDSETUP_KORDOC')
+    env_cmd = os.environ.get('OHMYJIWON_KORDOC')
     if env_cmd:
         return env_cmd.split()
     npx = shutil.which('npx')

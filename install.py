@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SKILL_NAME = "fundsetup-wizard"
+SKILL_NAME = "oh-my-jiwon"
 SOURCE = ROOT / "skills" / SKILL_NAME
 RECEIPT = "설치영수증.json"
 

@@ -1,7 +1,7 @@
 """claude.ai 스킬 업로드용 zip을 만든다. 업로드는 하지 않는다. 표준 라이브러리만 쓴다.
 
-사용: python tools/build_zip.py   (저장소 맨 위 폴더에서) -> dist/fundsetup-wizard.zip
-- 담는 것: skills/fundsetup-wizard/ 아래 SKILL.md, references/, scripts/ (문안·장부·검수 범위)
+사용: python tools/build_zip.py   (저장소 맨 위 폴더에서) -> dist/oh-my-jiwon.zip
+- 담는 것: skills/oh-my-jiwon/ 아래 SKILL.md, references/, scripts/ (문안·장부·검수 범위)
 - 빼는 것: hwpx/(로컬 전용, Node.js와 한글 파일 처리), __pycache__, *.pyc, 설치영수증.json
 - examples/는 넣지 않는다(가상 예시 사업의 사실이 사용자 문안에 섞이지 않게).
 - 같은 내용이면 같은 zip이 나오게 날짜를 고정하고 이름 순으로 담는다.
@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "fundsetup-wizard"
+NAME = "oh-my-jiwon"
 SRC = ROOT / "skills" / NAME
 OUT = ROOT / "dist" / (NAME + ".zip")
 EXCLUDE_DIRS = {"hwpx", "__pycache__"}
