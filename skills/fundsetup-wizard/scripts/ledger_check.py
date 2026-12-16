@@ -46,23 +46,23 @@ def check(text):
     """오류 문장 목록을 돌려준다. 빈 목록이면 통과."""
     rows = read_ledger(text)
     if rows is None:
-        return ["장부 표를 찾지 못했습니다. 머리행: | " + " | ".join(HEADER) + " |"]
+        return ["장부 표를 찾지 못했습니다. 표 첫 줄(머리행)이 다음과 같아야 합니다: | " + " | ".join(HEADER) + " |"]
     errors = []
     seen = []
     for lineno, cells in rows:
         if len(cells) != 4:
-            errors.append(f"{lineno}행: 칸이 {len(cells)}개입니다. 항목, 값, 출처·증빙, 확인 상태 네 칸이어야 합니다.")
+            errors.append(f"{lineno}번째 줄: 칸이 {len(cells)}개입니다. 항목, 값, 출처·증빙, 확인 상태 네 칸이어야 합니다.")
             continue
         item, _value, source, status = cells
         if item not in ITEMS:
-            errors.append(f"{lineno}행: 정해진 항목 이름이 아닙니다: {item}")
+            errors.append(f"{lineno}번째 줄: 정해진 항목 이름이 아닙니다: {item}")
         elif item in seen:
-            errors.append(f"{lineno}행: 항목이 두 번 나옵니다: {item}")
+            errors.append(f"{lineno}번째 줄: 항목이 두 번 나옵니다: {item}")
         seen.append(item)
         if not source:
-            errors.append(f"{lineno}행: 출처·증빙 칸이 비었습니다. 증빙이 없으면 「없음」이라고 씁니다.")
+            errors.append(f"{lineno}번째 줄: 출처·증빙 칸이 비었습니다. 증빙이 없으면 「본인 답변」이나 「없음」이라고 씁니다.")
         if status not in STATUSES:
-            errors.append(f"{lineno}행: 확인 상태 「{status}」는 쓸 수 없습니다. `확인`·`추정`·`모름` 중 하나만 씁니다.")
+            errors.append(f"{lineno}번째 줄: 확인 상태 「{status}」는 쓸 수 없습니다. 확인, 추정, 모름 중 하나만 씁니다.")
     for item in ITEMS:
         if item not in seen:
             errors.append(f"항목이 빠졌습니다: {item}")
@@ -78,11 +78,11 @@ def main(argv):
         with open(argv[1], encoding="utf-8-sig") as f:
             text = f.read()
     except OSError as e:
-        print(f"파일을 읽지 못했습니다: {e}")
+        print(f"파일을 열지 못했습니다. 파일 이름과 위치를 확인하십시오: {e}")
         return 2
     errors = check(text)
     if errors:
-        print(f"장부 검사 실패: {len(errors)}건")
+        print(f"장부 검사 실패: 고칠 곳 {len(errors)}건")
         for e in errors:
             print("- " + e)
         return 1

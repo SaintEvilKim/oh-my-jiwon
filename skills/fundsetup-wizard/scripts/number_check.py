@@ -69,7 +69,7 @@ def main(argv):
         with open(argv[2], encoding="utf-8-sig") as f:
             draft_text = f.read()
     except OSError as e:
-        print(f"파일을 읽지 못했습니다: {e}")
+        print(f"파일을 열지 못했습니다. 파일 이름과 위치를 확인하십시오: {e}")
         return 2
     found = find_outside(ledger_text, draft_text)
     if found is None:

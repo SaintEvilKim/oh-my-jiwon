@@ -3,7 +3,7 @@
 사용: python install.py              (저장소 맨 위 폴더에서, 질문에 답하며 설치)
       python install.py --print-target   (설치할 위치만 출력하고 끝)
 
-순서: 1) 환경 확인  2) 질문  3) 항목별 동의 후 복사  4) 설치 영수증  5) 동작 증명
+순서: 1) 컴퓨터 환경 확인  2) 설치 질문  3) 항목별 동의 후 복사  4) 설치 영수증 만들기  5) 설치한 도구 동작 확인
 - 표준 라이브러리만 쓴다. 인터넷에 접속하지 않는다. 설치 위치 밖에는 쓰지 않는다.
 - 동의하지 않으면 아무것도 쓰지 않고 끝난다(종료코드 1).
 종료코드: 0 설치와 동작 증명 통과, 1 취소 또는 동작 증명 실패, 2 환경 문제.
@@ -30,7 +30,7 @@ def target_dir():
 
 def ask(question, default=False):
     """예/아니오 질문. 빈 답은 기본값."""
-    hint = "[예/아니오, 기본 %s]" % ("예" if default else "아니오")
+    hint = "[예/아니오, Enter만 누르면 %s]" % ("예" if default else "아니오")
     try:
         answer = input("%s %s: " % (question, hint)).strip().lower()
     except EOFError:
@@ -48,9 +48,9 @@ def check_env():
     """환경 확인. (문제 목록, 정보) 를 돌려준다."""
     problems = []
     if sys.version_info < (3, 8):
-        problems.append("파이썬 3.8 이상이 필요합니다(지금 %s)." % platform.python_version())
+        problems.append("파이썬 3.8 이상이 필요합니다. 지금 버전은 %s입니다." % platform.python_version())
     if not (SOURCE / "SKILL.md").is_file():
-        problems.append("스킬 폴더를 찾지 못했습니다: %s" % SOURCE)
+        problems.append("스킬 폴더를 찾지 못했습니다. 저장소를 통째로 내려받았는지 확인하십시오: %s" % SOURCE)
     info = {
         "python": platform.python_version(),
         "os": platform.platform(),
@@ -96,34 +96,35 @@ def main(argv):
         print(target)
         return 0
 
-    print("1) 환경 확인")
+    print("1) 컴퓨터 환경 확인")
     problems, info = check_env()
-    print("   파이썬 %s, Claude Code 명령 %s, Node.js(npx) %s" % (
+    print("   파이썬 %s, Claude Code 명령 %s, Node.js(npx, HWPX 내보내기에만 필요) %s" % (
         info["python"], "있음" if info["claude_cli"] else "못 찾음", "있음" if info["npx"] else "못 찾음"))
     if problems:
         for p in problems:
-            print("   문제: " + p)
+            print("   설치할 수 없습니다: " + p)
         return 2
 
-    print("2) 질문")
+    print("2) 설치 질문")
     print("   설치 위치: %s" % target)
-    if not ask("이 위치에 스킬 폴더를 복사할까요?"):
-        print("설치하지 않았습니다.")
+    if not ask("위 설치 위치에 스킬을 설치할까요?"):
+        print("설치하지 않았습니다. 아무 파일도 바꾸지 않았습니다.")
         return 1
-    if target.exists() and not ask("이미 같은 이름의 폴더가 있습니다. 지우고 새로 복사할까요?"):
+    if target.exists() and not ask("같은 이름의 폴더가 이미 있습니다. 안의 파일을 모두 지우고 새로 설치할까요?"):
         print("설치하지 않았습니다. 기존 폴더는 그대로입니다.")
         return 1
+    print("   HWPX 내보내기: 한글 양식 파일(.hwpx)에 칸별 문안을 옮겨 넣은 파일을 만듭니다. 만든 파일은 한글에서 직접 열어 확인해야 합니다.")
     include_hwpx = ask("로컬 전용 HWPX 내보내기(사람 확인 필수, Node.js 필요)도 넣을까요?")
 
-    print("3) 복사")
+    print("3) 파일 복사")
     if target.exists():
         shutil.rmtree(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(SOURCE, target, ignore=ignore(include_hwpx))
     files = sorted(p for p in target.rglob("*") if p.is_file())
-    print("   파일 %d개 복사" % len(files))
+    print("   파일 %d개를 복사했습니다." % len(files))
 
-    print("4) 설치 영수증")
+    print("4) 설치 영수증 만들기")
     receipt = {
         "skill": SKILL_NAME,
         "installed_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -134,17 +135,17 @@ def main(argv):
         "files": {p.relative_to(target).as_posix(): sha256(p) for p in files},
     }
 
-    print("5) 동작 증명")
+    print("5) 설치한 도구 동작 확인")
     proof = prove(target)
     receipt["proof"] = proof
     (target / RECEIPT).write_text(json.dumps(receipt, ensure_ascii=False, indent=1), encoding="utf-8")
     for r in proof:
         print("   %s %s: %s" % ("통과" if r["ok"] else "실패", r["tool"], ", ".join(r["files"])))
-    print("   영수증: %s" % (target / RECEIPT))
+    print("   설치 영수증: %s" % (target / RECEIPT))
     if not all(r["ok"] for r in proof):
-        print("동작 증명에 실패했습니다. 영수증의 proof 부분을 확인하십시오.")
+        print("설치한 도구 동작 확인에 실패했습니다. 스킬 폴더는 복사됐지만 도구가 제대로 돌지 않을 수 있습니다. 설치 영수증의 proof 부분에 실패한 검사가 적혀 있습니다.")
         return 1
-    print("설치를 마쳤습니다. Claude Code를 다시 시작하면 스킬이 보입니다.")
+    print("설치를 마쳤습니다. Claude Code를 다시 시작한 뒤 「지원사업 사업계획서를 준비하고 싶어요」처럼 말해 시작하십시오.")
     return 0
 
 

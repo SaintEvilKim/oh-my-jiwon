@@ -40,7 +40,7 @@ def kordoc_cmd():
         return env_cmd.split()
     npx = shutil.which('npx')
     if not npx:
-        raise SystemExit('npx를 찾지 못했습니다. Node.js가 있어야 HWPX 내보내기를 쓸 수 있습니다.')
+        raise SystemExit('npx를 찾지 못했습니다. HWPX 내보내기를 쓰려면 Node.js를 설치하십시오. 설치가 어려우면 칸별 문안을 양식에 직접 붙여 넣어도 됩니다.')
     return [npx, '-y', 'kordoc@' + KORDOC_VERSION]
 
 
@@ -85,15 +85,15 @@ def build(form, plan_path, out_dir):
         try:
             filled = apply_replace(src, plan.get('replace', []))
         except ValueError as e:
-            print('계획 오류:', e)
+            print('plan.json 오류:', e)
             return 1
         open(p('edit_filled.md'), 'w', encoding='utf-8', newline='').write(filled)
         rc = run_kordoc(['patch', form, p('edit_filled.md'), '-o', p('patched.hwpx')], log)
         if rc not in (0, 2) or not os.path.exists(p('patched.hwpx')):
-            print('kordoc patch 실패(종료코드 %d). 자세한 내용: kordoc_log.json' % rc)
+            print('HWPX 파일을 만들지 못했습니다(kordoc patch 종료코드 %d). 자세한 기록: kordoc_log.json' % rc)
             return 2
         if rc == 2:
-            print('알림: kordoc가 일부 편집을 제자리에 반영하지 못했습니다(종료코드 2). 아래 판정과 kordoc_log.json을 보십시오.')
+            print('알림: 일부 칸이 양식에 제대로 들어가지 않았을 수 있습니다(kordoc 종료코드 2). 아래 판정 결과를 먼저 보십시오. 자세한 기록은 kordoc_log.json에 있습니다.')
     finally:
         json.dump(log, open(p('kordoc_log.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     report = recolor(p('patched.hwpx'), plan['fills'], p('export.hwpx'))
@@ -101,9 +101,9 @@ def build(form, plan_path, out_dir):
     res = judge(form, p('patched.hwpx'), plan['fills'], p('export.hwpx'))
     json.dump(res, open(p('judge.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('결과 파일:', p('export.hwpx'))
-    print('판정:', ' '.join('%s %s' % (k, '통과' if v else '실패') for k, v in res['ok'].items()))
-    print('양식에 남은 파란 글자 런:', res['info']['blue_runs_total'])
-    print('사람 확인 필요: 한글에서 열어 쪽수·표·채운 칸을 눈으로 확인하고, 남은 파란 안내 문구를 지우십시오.')
+    print('판정(C1~C7):', ' '.join('%s %s' % (k, '통과' if v else '실패') for k, v in res['ok'].items()))
+    print('양식에 남은 파란 글자 구간 수:', res['info']['blue_runs_total'])
+    print('사람 확인 필요: 한글 프로그램에서 결과 파일을 열어 쪽수, 표 모양, 채운 칸을 직접 확인하십시오. 양식에 남은 파란 안내 문구는 지운 뒤 제출하십시오.')
     return 0 if res['PASS'] else 1
 
 

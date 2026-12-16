@@ -63,7 +63,7 @@ def main(argv):
         with open(args[0], encoding="utf-8-sig") as f:
             text = f.read()
     except OSError as e:
-        print(f"파일을 읽지 못했습니다: {e}")
+        print(f"파일을 열지 못했습니다. 파일 이름과 위치를 확인하십시오: {e}")
         return 2
     if plain:
         print(f"글자 수: {count(text.splitlines())}자 (공백 포함, 줄바꿈 제외)")

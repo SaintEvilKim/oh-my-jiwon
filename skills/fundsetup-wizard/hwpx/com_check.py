@@ -14,7 +14,7 @@ import sys
 import threading
 import time
 
-HUMAN = '한글 COM을 쓸 수 없습니다. 사람이 한글에서 결과 파일을 열어 쪽수와 표를 양식과 비교해 확인하십시오.'
+HUMAN = '한글 프로그램 연결(COM)을 쓸 수 없어 쪽수와 표 수를 도구로 확인하지 못했습니다. 한글에서 결과 파일과 양식을 함께 열어 쪽수와 표를 직접 비교하십시오.'
 
 
 def hwp_pids():
@@ -49,7 +49,7 @@ def main(paths):
     own = new[0] if len(new) == 1 else None
 
     def watchdog():
-        print('시간 초과: 이 도구가 띄운 한글 인스턴스만 닫습니다.', flush=True)
+        print('시간 초과로 멈춥니다. 이 도구가 연 한글 프로그램만 닫고, 사용자가 열어 둔 한글 창은 그대로 둡니다.', flush=True)
         if own:
             subprocess.run(['taskkill', '/PID', str(own), '/F'], capture_output=True)
         os._exit(1)
