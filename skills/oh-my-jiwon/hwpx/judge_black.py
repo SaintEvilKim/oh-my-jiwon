@@ -6,7 +6,7 @@
   plan.json: export_hwpx.py 계획 파일. "fills" 목록만 쓴다(find, 선택 text).
 종료코드: 결과 파일 모두가 C1~C7을 통과하면 0, 아니면 1.
 
-DEV-FUNDSETUP-1216C judge_black.py를 양식 고정값(values.py) 없이 쓰도록 바꾼 판이다.
+원래 판정기를 양식 고정값(values.py) 없이 쓰도록 바꾼 판이다.
 - 채운 값: fills 항목마다 text가 있으면 text, 없으면 find.
 - C1: 표 수와 모양(행·열·셀 수 순서)이 base와 같다(검정 후처리가 표를 건드리지 않음).
 - C2: 채운 값마다 그 값을 가진 런이 정확히 1개.
