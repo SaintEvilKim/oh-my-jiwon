@@ -53,7 +53,11 @@ REQUIRED_PHRASES = {
         "scripts/ledger_check.py",
         "scripts/count_chars.py",
         "scripts/number_check.py",
+        "hwpx/안내.md",
+        "로컬 전용 선택 기능",
     ],
+    SKILL / "hwpx" / "안내.md": ["사람이 한글에서 열어 확인", "hwpx/export_hwpx.py", "hwpx/com_check.py",
+                                 "C1", "C7", "채운 칸 밖의 파란 안내 문구는 지우지 않는다"],
     REFS / "사실장부.md": ["02_사실장부_양식.md", "`확인`", "`추정`", "`모름`", "scripts/ledger_check.py"],
     REFS / "자격점검.md": ["지원 가능", "불가", "확인 필요", "그대로 인용", "근거 문장이 없으면 판정은 언제나 「확인 필요」"],
     REFS / "칸별문안.md": ["양식 글자 제한 없음", "현재 글자 수", "[빈칸: 항목이름]", "scripts/count_chars.py", "scripts/number_check.py"],
@@ -103,6 +107,23 @@ class RulePhrases(unittest.TestCase):
             if path.suffix in {".md", ".py"} and "tmp" not in path.relative_to(ROOT).parts:
                 with self.subTest(path=str(path.relative_to(ROOT))):
                     self.assertNotIn(chr(0x2014), path.read_text(encoding="utf-8"))  # 줄표
+
+
+class UploadZip(unittest.TestCase):
+    def test_zip_members(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import build_zip
+        arcs = [arc for _, arc in build_zip.members()]
+        self.assertIn("fundsetup-wizard/SKILL.md", arcs)
+        for name in ["01_인터뷰_질문지.md", "02_사실장부_양식.md", "03_작성_규칙.md", "04_경고문.md"]:
+            self.assertIn("fundsetup-wizard/references/" + name, arcs)
+        for name in ["ledger_check.py", "count_chars.py", "number_check.py"]:
+            self.assertIn("fundsetup-wizard/scripts/" + name, arcs)
+        self.assertFalse([a for a in arcs if "/hwpx/" in a or a.endswith((".pyc", ".hwpx", ".hwp"))], arcs)
+        self.assertFalse([a for a in arcs if "examples" in a or "설치영수증" in a], arcs)
+
+    def test_skill_no_longer_says_no_hwpx(self):
+        self.assertNotIn("이 판에는 HWP·HWPX 파일 내보내기가 없다", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
 
 
 class LedgerCheck(unittest.TestCase):
@@ -171,6 +192,22 @@ class NumberCheck(unittest.TestCase):
         fixture = (FIXTURES / "검수용초안.md").read_text(encoding="utf-8").split("\n\n", 1)[1]
         self.assertIn(fixture, (EXAMPLES / "07_샘플_검수리포트.md").read_text(encoding="utf-8"))
         self.assertIn("**95**", (EXAMPLES / "07_샘플_검수리포트.md").read_text(encoding="utf-8"))
+
+    def test_isolated_mode_other_folder(self):
+        # python -I(스크립트 폴더가 sys.path에 없음)로, 저장소 밖 작업 폴더에서 돌려도 동작해야 한다.
+        for script, args, expected in [
+            ("number_check.py", [EXAMPLES / "05_샘플_장부.md", FIXTURES / "검수용초안.md"], (1, "장부 밖 수치: 1건")),
+            ("number_check.py", [EXAMPLES / "05_샘플_장부.md", EXAMPLES / "06_샘플_칸별문안.md"], (0, "장부 밖 수치: 0건")),
+            ("ledger_check.py", [EXAMPLES / "05_샘플_장부.md"], (0, "항목 24개")),
+            ("count_chars.py", [EXAMPLES / "06_샘플_칸별문안.md"], (0, "칸 11개")),
+        ]:
+            with self.subTest(script=script, args=[a.name for a in args]):
+                p = subprocess.run(
+                    [sys.executable, "-I", str(SCRIPTS / script), *map(str, args)],
+                    capture_output=True, encoding="utf-8", cwd=str(Path(sys.executable).parent),
+                )
+                self.assertEqual(p.returncode, expected[0], p.stdout + p.stderr)
+                self.assertIn(expected[1], p.stdout)
 
     def test_comma_numbers(self):
         self.assertEqual(number_check.numbers("월 59,000원, 7건 중 5건, 1.5배"), ["59000", "7", "5", "1.5"])

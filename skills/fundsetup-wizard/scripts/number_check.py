@@ -11,11 +11,15 @@
 한계: 같은 숫자가 장부 어딘가에 있으면 뜻이 달라도 통과한다(장부의 12가구를 문안에서 12개월로
 써도 못 잡는다). 숫자가 없는 과장도 잡지 못한다. 숫자가 붙은 문장은 사람이 한 번 더 읽는다.
 """
+import os
 import re
 import sys
 
-from count_chars import parse_fields
-from ledger_check import read_ledger
+# python -I로 돌리거나 다른 폴더에서 돌려도 같은 폴더의 도구를 찾게 한다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from count_chars import parse_fields  # noqa: E402
+from ledger_check import read_ledger  # noqa: E402
 
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
