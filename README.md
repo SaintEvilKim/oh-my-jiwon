@@ -88,6 +88,17 @@ python install.py
 
 설치 중에 「로컬 전용 HWPX 내보내기(사람 확인 필수)」를 넣을지 묻습니다. 한글 양식 파일(`.hwpx`)에 칸별 문안을 옮겨 넣은 파일을 만드는 선택 기능이며, Node.js가 필요합니다. 만든 파일은 제출 전에 반드시 한글에서 직접 열어 확인해야 합니다. 넣지 않아도 칸별 문안을 양식에 붙여 넣어 쓸 수 있습니다.
 
+### Claude Code 플러그인으로 설치
+
+저장소를 내려받지 않고 Claude Code 안에서 아래 두 줄로도 설치할 수 있습니다.
+
+```
+/plugin marketplace add SaintEvilKim/claude-skills
+/plugin install oh-my-jiwon@saintevilkim-skills
+```
+
+플러그인으로 설치하면 설치 질문과 설치 영수증이 없고, HWPX 내보내기 폴더(`hwpx/`)가 함께 들어갑니다(쓰려면 Node.js 필요, 만든 파일은 한글에서 직접 열어 확인). 위 `python install.py`로 이미 설치했다면 둘 중 하나만 쓰십시오. 같은 스킬 묶음 안내는 [claude-skills](https://github.com/SaintEvilKim/claude-skills)에 있습니다.
+
 ### claude.ai
 
 아래 명령으로 `dist/`에 업로드용 zip을 만듭니다. 이 zip에는 HWPX 내보내기가 들어 있지 않으므로, 문안은 양식에 직접 붙여 넣습니다.
