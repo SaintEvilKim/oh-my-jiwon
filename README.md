@@ -131,3 +131,17 @@ python -m unittest discover -s tests -v
 ## 📄 라이선스
 
 MIT
+
+## English
+
+A Korean-language Claude skill for first-time applicants to Korean government grant programs (such as the Pre-Startup Package). It asks interview questions one at a time and drafts the business plan field by field from the answers. Facts the user did not provide stay as visible blanks instead of being invented.
+
+- 24 questions in eight groups, asked one at a time; "don't know" is accepted as an answer
+- A fact ledger (`내사업장부.md`) that records each answer's value, source, and confirmation status
+- An eligibility check that quotes the call notice sentence behind each condition
+- Paste-ready text for each form field, with character counts measured by a bundled Python tool
+- A review that first assumes the application was rejected and then looks for the reasons
+
+Install as a Claude Code plugin (`/plugin marketplace add SaintEvilKim/claude-skills`, then `/plugin install oh-my-jiwon@saintevilkim-skills`), with `python install.py` for Claude Code, or build a zip for claude.ai with `python tools/build_zip.py`.
+
+The skill instructions and outputs are in Korean. MIT licensed.
